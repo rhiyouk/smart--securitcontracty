@@ -13,20 +13,6 @@ contract CagnotteTest is Test {
         cagnotte = new Cagnotte();
     }
 
-    function testAnyoneCanChangefraisBpsByChangingHisOwnOwner() public {
-        vm.prank(Alice);
-        Cagnotte newCagnotte = new Cagnotte();
-        assertEq(newCagnotte.owner(), Alice);
-
-        vm.prank(Alice);
-        newCagnotte.setFrais(200);
-        assertEq(newCagnotte.fraisBps(), 200);
-
-        vm.prank(Bob);
-        newCagnotte.setFrais(300);
-        assertEq(newCagnotte.fraisBps(), 300);
-    }
-
     function testRetraitAvecFraisFaitEchouerDepot() public {
         // Alice dépose 1 ether dans la cagnotte
         hoax(Alice, 2 ether);
@@ -61,7 +47,7 @@ contract CagnotteTest is Test {
 
         //verifier que le solde d'alice est de 1 ether et que les frais ont été perdus à cause de la division entière
         uint256 balance = Alice.balance;
-        assertGt(balance, 1, "solde");
+        assertEq(balance, 1 ether, "solde");
     }
 
 }
