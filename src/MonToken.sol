@@ -24,6 +24,7 @@ contract MonToken {
     error CantMintToThisAddress();
     error AutorisationInsuffisante();
     error CantTransferToThisAddress();
+    error CantTransferFromThisAddress();
 
     constructor(uint256 _initialSupply) {
         i_owner = msg.sender;
@@ -36,7 +37,7 @@ contract MonToken {
 
     function mint(address _to, uint256 _value) public onlyOwner returns (bool success) {
 
-        if (_value <= 0 ) revert ValeurNonValide();
+        if (_value == 0 ) revert ValeurNonValide();
 
         if (_to == address(0)) revert CantMintToThisAddress();
 
@@ -48,7 +49,7 @@ contract MonToken {
     }
 
     function burn(uint256 _value) public returns (bool success) {
-        if (_value <= 0 ) revert ValeurNonValide();
+        if (_value == 0 ) revert ValeurNonValide();
         if (balanceOf[msg.sender] < _value) revert SoldeInsuffisant();
 
         balanceOf[msg.sender] -= _value;
@@ -60,7 +61,7 @@ contract MonToken {
 
     function _transfer(address from, address to, uint256 m) internal returns (bool success){
 
-        if(from == address(0)) revert CantTransferToThisAddress();
+        if(from == address(0)) revert CantTransferFromThisAddress();
         if(to == address(0)) revert CantTransferToThisAddress();
         if(balanceOf[from] < m) revert SoldeInsuffisant();
         if(from != msg.sender && allowance[from][msg.sender] < m ) revert AutorisationInsuffisante();

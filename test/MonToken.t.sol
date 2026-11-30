@@ -72,7 +72,6 @@ contract MonTokenTest is Test {
     // Test approval and allowance
     function testApproval() public {
         // Alice mint 100 tokens
-        vm.prank(Alice);
         token.mint(Alice, 100);
 
         // Alice approve Bob to spend 50 tokens
@@ -85,12 +84,11 @@ contract MonTokenTest is Test {
 
     function testNonApprovedAddress() public {
         // Alice mint 100 tokens
-        vm.prank(Alice);
         token.mint(Alice, 100);
 
         // Bob tries to transfer 50 tokens from Alice without approval
         vm.prank(Bob);
-        vm.expectRevert("Autorisation insuffisante");
+        vm.expectRevert(MonToken.AutorisationInsuffisante.selector);
         token.transferFrom(Alice, Bob, 50);
     }
 
