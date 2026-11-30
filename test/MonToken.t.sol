@@ -17,37 +17,55 @@ contract MonTokenTest is Test {
     // Test mint function
     function testMint() public {
         // Alice mint 100 tokens
-        vm.prank(Alice);
         token.mint(Alice, 100);
 
         // Vérifie que le solde d'Alice est de 100 tokens
         assertEq(token.balanceOf(Alice), 100);
     }
 
-    // test transfer function
-    function testTransfer() public {
+    function testNotOwnerMint() public {
         // Alice mint 100 tokens
         vm.prank(Alice);
+        vm.expectRevert(MonToken.NotOwner.selector);
         token.mint(Alice, 100);
 
-        // Alice transfer 50 tokens to Bob
-        vm.prank(Alice);
-        token.transfer(Bob, 50);
+    }
+
+    function testMintVersAddress0() public {
+        vm.expectRevert(MonToken.CantMintToThisAddress.selector);
+        token.mint(address(0), 1);
+    }
+
+    // Test burn function
+    function testBurn() public {
+    
+        token.burn(150);
+
+        // Vérifie que le solde et totalSupply diminuent 100 tokens
+        assertEq(token.balanceOf(address(this)), 1000e18-150);
+        assertEq(token.totalSupply(), 1000e18-150);
+    }
+
+    function testBurnMoreThanSolde() public {
+        vm.expectRevert(MonToken.SoldeInsuffisant.selector);
+        token.burn(2000e18);
+    }
+
+    // test transfer function
+    function testTransfer() public {
+
+        token.transfer(Alice, 100);
 
         // Vérifie que le solde d'Alice est de 50 tokens
-        assertEq(token.balanceOf(Alice), 50);
+        assertEq(token.balanceOf(Alice), 100);
         // Vérifie que le solde de Bob est de 50 tokens
-        assertEq(token.balanceOf(Bob), 50);
+        assertEq(token.balanceOf(address(this)), 1000e18-100);
     }
 
     function testTransferInsufficientBalance() public {
-        // Alice mint 100 tokens
-        vm.prank(Alice);
-        token.mint(Alice, 100);
-
-        // Alice transfer 150 tokens to Bob (insufficient balance)
-        vm.prank(Alice);
-        vm.expectRevert("Solde insuffisant");
+        //Transfert all tokens to Alice
+        token.transfer(Alice,  1000e18);
+        vm.expectRevert(MonToken.SoldeInsuffisant.selector);
         token.transfer(Bob, 150);
     }
 
@@ -79,7 +97,6 @@ contract MonTokenTest is Test {
     // Test transferFrom function
     function testTransferFrom() public {
         // Alice mint 100 tokens
-        vm.prank(Alice);
         token.mint(Alice, 100);
 
         // Alice approve Bob to spend 50 tokens
@@ -98,21 +115,19 @@ contract MonTokenTest is Test {
 
     function testTransferFromInsufficientAllowance() public {
         
-        vm.prank(Alice);
         token.mint(Alice, 100);
 
         vm.prank(Alice);
         token.approve(Bob, 50);
 
         vm.prank(Bob);
-        vm.expectRevert("Autorisation insuffisante");
+        vm.expectRevert(MonToken.AutorisationInsuffisante.selector);
         token.transferFrom(Alice, Bob, 60);
     }
 
     // test transfer to self sans changer le solde et le totalSupply
     function testTransferMyself() public {
         // Alice mint 100 tokens
-        vm.prank(Alice);
         token.mint(Alice, 100);
 
         // Alice transfer 50 tokens to herself
@@ -128,20 +143,18 @@ contract MonTokenTest is Test {
     // un test qui prouve qu'un inconnu ne peut pas depenser les tokens d'Alice sans son autorisation
     function testUnknownCannotSpendAliceTokens() public {
         // Alice mint 100 tokens
-        vm.prank(Alice);
         token.mint(Alice, 100);
 
         // Un inconnu essaie de transferer 50 tokens d'Alice à lui-même
         address Unknown = makeAddr("Unknown");
         vm.prank(Unknown);
-        vm.expectRevert("Autorisation insuffisante");
+        vm.expectRevert(MonToken.AutorisationInsuffisante.selector);
         token.transferFrom(Alice, Unknown, 50);
     }
 
     //test de fuzzing pour tout montant transferé totalSupply ne change pas
     function testFuzzingTransfer(uint256 montant) public {
         // Alice mint 100 tokens
-        vm.prank(Alice);
         token.mint(Alice, 500);
 
         montant = bound(montant, 0, 500);
@@ -149,6 +162,8 @@ contract MonTokenTest is Test {
         vm.prank(Alice);
         token.transfer(Bob, montant);
 
+        //Verifier que la balance d'Alice et Bob fond les 500
+        assertEq(token.balanceOf(Alice) + token.balanceOf(Bob), 500);
         // Vérifie que le totalSupply est toujours de 1000 tokens plus 100 tokens minté
         assertEq(token.totalSupply(), 1000e18+500);
     }
