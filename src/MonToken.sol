@@ -83,7 +83,7 @@ contract MonToken {
 
     function transferFrom(address _from, address _to, uint256 _value) public returns (bool success) {
 
-         return _transfer(_from, _to, _value);
+        return _transfer(_from, _to, _value);
 
     }
 
