@@ -108,6 +108,13 @@ contract RiukCoinTest is Test {
         assertEq(riukCoin.balanceOf(Alice), 100 - fee, "Le solde d'Alice");
         assertEq(riukCoin.totalSupply(), 100_000e18, "Supply total");
 
+        //Bob peut toujours burn les fonds d'Alice
+        vm.prank(Bob);
+        riukCoin.burnFrom(Alice, 100- fee);
+
+        //Le solde d'Alice addresse diminue mais pas le supply total
+        assertEq(riukCoin.balanceOf(Alice), 0, "Le solde d'Alice");
+        assertEq(riukCoin.totalSupply(), 100_000e18, "Supply total");
     }
 
     function testhighFee() public {

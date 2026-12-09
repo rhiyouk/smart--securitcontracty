@@ -2,7 +2,7 @@
 
 ### Controle d'Acces
 . Titre: Manipulation sur la fonction unpaused
-. Gravite: High, Impact sur la fonction transfer;
+. Gravite: Medium, Impact sur la fonction transfer;
 . Description: Tout utilisateur peut desactiver la mise en pause du contract via la fonction unpause() qui est public et sans protection.
 . PoC: testEveryOneCanUnpaused
 . Correction recommandée : Mettre un modifier (plus simple) 
@@ -24,7 +24,7 @@
 ### Burn
 . Titre : Burn incomplete
 . Gravite : High, inpact sur le totalSupply
-. Description: Dans la fonction burnFrom, le token est brule sur le wallet mais pas sur le totalsupply
+. Description: Dans la fonction burnFrom, le token est brule sur le wallet mais pas sur le totalsupply et l'autorisation aussi ne diminue pas ce qui entariner la destruction d'un wallet.
 . PoC : testBurnNotWorkWell
 . Correction recommandée : Mettre a jour le totalsupply apres le burn.
 
@@ -40,7 +40,7 @@
 . Gravite: Low, aucune impact sur le contact peu etre burner;
 . Description: Un utilisateur blaclistee peut recevoir un transfer sans probleme 
 . PoC: testcanMakeATransferEvenOnBlackList
-. Correction recommandée : La condition doit etre mise sur l'addresse qui recoit le transfer et non sur le transferant, require(!blacklisted[to], "Blacklisted");
+. Correction recommandée : Il faut verifier que l'envoyeur ou le receveur n'est pas sur la iste blackliste (le from, le to et le msg.sender)
 
 ### Event
 .Titre: Event Manquant 
@@ -62,4 +62,7 @@
 . Desciption: Les variables name, symbol, decimals soit des variables qui vont pas changer d'etat durant leur cycle de vie, les mettre comme constant pour economiser du gas lors du deploiement
 .Preuve (PoC) : NaN
 .Correction recommandée. Mettre des variables constant a name, symbol et decimals
+
+### Autres faille
+Perte de precision sur les frais, tranfert vers soi-meme qui augmente le solde.
 
